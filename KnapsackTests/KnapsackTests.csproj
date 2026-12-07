@@ -12,5 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Knapsack\Knapsack.csproj" />
+    <ProjectReference Include="..\Knapsack.Legacy\Knapsack.Legacy.csproj">
+      <Aliases>legacy</Aliases>
+    </ProjectReference>
   </ItemGroup>
 </Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unmodified solver from e1b7b8e, referenced only by parity tests. -->
+  <PropertyGroup>
+    <AssemblyName>Knapsack.Legacy</AssemblyName>
+    <RootNamespace>Optimal.Knapsack</RootNamespace>
+    <Nullable>disable</Nullable>
+    <AnalysisLevel>none</AnalysisLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>
