@@ -1,73 +1,87 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace Optimal.Knapsack;
 
-namespace Optimal.Knapsack
+public sealed class ZeroOneKnapsackSolver
 {
-	public class ZeroOneKnapsackSolver
+	private readonly int[] _weights;
+	private readonly double[] _values;
+
+	public ZeroOneKnapsackSolver(int[] weights, double[] values)
 	{
-		private readonly int[] w;
-		private readonly double[] v;
-		private Dictionary<(int,int), double> valueCache 
-			= new Dictionary<(int numItems, int capacity), double>();
+		ArgumentNullException.ThrowIfNull(weights);
+		ArgumentNullException.ThrowIfNull(values);
 
-		public ZeroOneKnapsackSolver(int[] w, double[] v)
+		if (weights.Length != values.Length)
 		{
-			this.w = w;
-			this.v = v;
+			throw new ArgumentException("Weights and values must have the same length.", nameof(values));
 		}
 
-		public int Objective { get; private set; }
-
-		private double bestValueFor(int numItems, int capacity)
+		foreach (var weight in weights)
 		{
-			if (numItems == 0 || capacity == 0)
-			{
-				return 0;
-			}
+			ArgumentOutOfRangeException.ThrowIfNegative(weight);
+		}
 
-			if (valueCache.TryGetValue((numItems, capacity), out var value))
-				return value;
-			else
+		_weights = weights.ToArray();
+		_values = values.ToArray();
+	}
+
+	public double Objective { get; private set; }
+
+	public List<bool> GetSelectedItems(int numItems, int capacity)
+	{
+		ArgumentOutOfRangeException.ThrowIfNegative(numItems);
+		ArgumentOutOfRangeException.ThrowIfGreaterThan(numItems, _weights.Length);
+		ArgumentOutOfRangeException.ThrowIfNegative(capacity);
+
+		var bestValue = new double[numItems + 1, capacity + 1];
+		var takeItem = new bool[numItems + 1, capacity + 1];
+
+		for (var item = 1; item <= numItems; item++)
+		{
+			var weight = _weights[item - 1];
+			var value = _values[item - 1];
+
+			for (var remaining = 0; remaining <= capacity; remaining++)
 			{
-				double v;
-				if (w[numItems - 1] > capacity)
+				var skip = bestValue[item - 1, remaining];
+				if (weight <= remaining)
 				{
-					v = this.bestValueFor(numItems - 1, capacity);
+					var include = bestValue[item - 1, remaining - weight] + value;
+					if (include > skip)
+					{
+						bestValue[item, remaining] = include;
+						takeItem[item, remaining] = true;
+						continue;
+					}
 				}
-				else
-				{
-					v = Math.Max(
-						this.bestValueFor(numItems - 1, capacity),
-						this.bestValueFor(numItems - 1, capacity - w[numItems - 1]) + this.v[numItems - 1]
-					);
-				}
-				valueCache[(numItems, capacity)] = v;
-				return v;
+
+				bestValue[item, remaining] = skip;
 			}
 		}
 
-
-		public List<bool> GetSelectedItems(int numItems, int capacity)
+		var selected = new bool[numItems];
+		var currentCapacity = capacity;
+		for (var item = numItems; item >= 1; item--)
 		{
-			var selectionList = new List<bool>();
-			var currentCapacity = capacity;
-			for (var currentItem = numItems; currentItem > 0; currentItem--)
+			if (!takeItem[item, currentCapacity])
 			{
-				bool isSelected;
-				if (bestValueFor(currentItem-1, currentCapacity)==bestValueFor(currentItem, currentCapacity))
-				{
-					isSelected = false;
-				} else
-				{
-					isSelected = true;
-					currentCapacity -= this.w[currentItem - 1];
-				}
-				selectionList.Insert(0, isSelected);
+				continue;
 			}
-			return selectionList;
+
+			selected[item - 1] = true;
+			currentCapacity -= _weights[item - 1];
 		}
+
+		Objective = 0;
+		var selection = new List<bool>(numItems);
+		for (var index = 0; index < numItems; index++)
+		{
+			selection.Add(selected[index]);
+			if (selected[index])
+			{
+				Objective += _values[index];
+			}
+		}
+
+		return selection;
 	}
 }
